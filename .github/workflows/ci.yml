@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # 7.4 = minimum target, 8.3 = common, 8.4 = current.
+        php: ['7.4', '8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, sodium
+          tools: composer
+      - run: composer install --prefer-dist --no-progress
+      - run: composer lint
+      - run: composer phpstan
+      - run: composer test

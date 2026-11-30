@@ -1,4 +1,10 @@
 # Changelog
 
+## 0.2.0 (unreleased)
+- Signed manifest client with key rotation, rollback and wrong-site protection.
+- Dry-run by default: settings page shows what would be offered.
+- Update injection from cached manifest only, sha256 verification, package URL policy.
+- Reporting to the update server and protection against deactivating or deleting protected plugins.
+
 ## 0.1.0
 - Project scaffold.
