@@ -8,6 +8,7 @@
 namespace RSSupport;
 
 use RSSupport\Api\Client;
+use RSSupport\Admin\Settings;
 use RSSupport\Guard\Protection;
 use RSSupport\Modules\ModuleInterface;
 use RSSupport\Modules\Updates\UpdatesModule;
@@ -95,6 +96,10 @@ class Plugin {
 		$this->modules['updates'] = new UpdatesModule( $this );
 
 		( new Protection( $this ) )->register();
+
+		if ( is_admin() ) {
+			( new Settings( $this ) )->register();
+		}
 
 		foreach ( $this->modules as $id => $module ) {
 			if ( $this->is_module_enabled( $id ) ) {
