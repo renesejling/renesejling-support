@@ -90,6 +90,7 @@ class UpdatesModule implements ModuleInterface {
 
 		( new HttpAuth( $this->plugin ) )->register();
 		( new Verifier( $this->plugin ) )->register();
+		( new Reporter( $this->plugin ) )->register();
 		$this->injector->register();
 	}
 
