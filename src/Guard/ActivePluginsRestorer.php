@@ -13,36 +13,36 @@ namespace RSSupport\Guard;
 class ActivePluginsRestorer {
 
 	/**
-	 * Re-adds $basename to $new if it was in $old and has been removed.
+	 * Re-adds $basename to $new_value if it was in $old_value and has been removed.
 	 *
-	 * @param mixed  $new      New option value.
-	 * @param mixed  $old      Old option value.
+	 * @param mixed  $new_value      New option value.
+	 * @param mixed  $old_value      Old option value.
 	 * @param string $basename Plugin basename.
 	 * @return mixed Corrected value. Unexpected shapes are returned unchanged.
 	 */
-	public function restore( $new, $old, string $basename ) {
-		if ( ! is_array( $new ) || ! is_array( $old ) ) {
-			return $new;
+	public function restore( $new_value, $old_value, string $basename ) {
+		if ( ! is_array( $new_value ) || ! is_array( $old_value ) ) {
+			return $new_value;
 		}
 
-		$was_list   = in_array( $basename, $old, true );
-		$was_keyed  = array_key_exists( $basename, $old );
-		$is_list    = in_array( $basename, $new, true );
-		$is_keyed   = array_key_exists( $basename, $new );
+		$was_list   = in_array( $basename, $old_value, true );
+		$was_keyed  = array_key_exists( $basename, $old_value );
+		$is_list    = in_array( $basename, $new_value, true );
+		$is_keyed   = array_key_exists( $basename, $new_value );
 		$is_removed = ( $was_list || $was_keyed ) && ! $is_list && ! $is_keyed;
 
 		if ( ! $is_removed ) {
-			return $new;
+			return $new_value;
 		}
 
 		if ( $was_keyed ) {
-			$new[ $basename ] = $old[ $basename ];
+			$new_value[ $basename ] = $old_value[ $basename ];
 
-			return $new;
+			return $new_value;
 		}
 
-		$new[] = $basename;
+		$new_value[] = $basename;
 
-		return $new;
+		return $new_value;
 	}
 }

@@ -97,8 +97,16 @@ class Protection {
 				$actions[] = sanitize_key( wp_unslash( $_REQUEST[ $field ] ) );
 			}
 		}
-		$plugin  = isset( $_REQUEST['plugin'] ) && is_string( $_REQUEST['plugin'] ) ? wp_unslash( $_REQUEST['plugin'] ) : '';
-		$checked = isset( $_REQUEST['checked'] ) && is_array( $_REQUEST['checked'] ) ? array_map( 'wp_unslash', $_REQUEST['checked'] ) : array();
+		$plugin  = isset( $_REQUEST['plugin'] ) && is_string( $_REQUEST['plugin'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['plugin'] ) ) : '';
+		$checked = array();
+		if ( isset( $_REQUEST['checked'] ) && is_array( $_REQUEST['checked'] ) ) {
+			$clean = map_deep( wp_unslash( $_REQUEST['checked'] ), 'sanitize_text_field' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitised by map_deep().
+			foreach ( $clean as $item ) {
+				if ( is_string( $item ) ) {
+					$checked[] = $item;
+				}
+			}
+		}
 		// phpcs:enable WordPress.Security.NonceVerification
 
 		if ( ( new BlockedRequest() )->targets( $actions, $plugin, $checked, $this->basename ) ) {
