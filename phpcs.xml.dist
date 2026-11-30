@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<ruleset name="renesejling-support">
+	<description>Coding standards for renesejling-support.</description>
+	<file>renesejling-support.php</file>
+	<file>src</file>
+	<file>tests</file>
+	<arg name="extensions" value="php"/>
+	<arg value="ps"/>
+	<rule ref="WordPress"/>
+	<rule ref="PHPCompatibilityWP"/>
+	<config name="testVersion" value="7.4-"/>
+	<config name="minimum_wp_version" value="6.6"/>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="RSSupport"/>
+				<element value="rssupport"/>
+				<element value="RSSUPPORT"/>
+			</property>
+		</properties>
+	</rule>
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="renesejling-support"/>
+			</property>
+		</properties>
+	</rule>
+	<!-- PSR-4 file names are used instead of WP class- prefixes. -->
+	<rule ref="WordPress.Files.FileName">
+		<exclude name="WordPress.Files.FileName.InvalidClassFileName"/>
+		<exclude name="WordPress.Files.FileName.NotHyphenatedLowercase"/>
+	</rule>
+	<rule ref="Universal.Operators.DisallowShortTernary"><severity>0</severity></rule>
+</ruleset>

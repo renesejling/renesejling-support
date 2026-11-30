@@ -1,0 +1,14 @@
+.git
+.github
+.gitignore
+.distignore
+.DS_Store
+tests
+build
+*.md
+*.zip
+phpcs.xml.dist
+phpstan.neon.dist
+phpunit.xml.dist
+composer.lock
+.phpunit.result.cache

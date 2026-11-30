@@ -1,0 +1,8 @@
+vendor/
+build/
+*.zip
+.DS_Store
+.phpunit.result.cache
+.phpcs.xml
+phpunit.xml
+phpstan.neon

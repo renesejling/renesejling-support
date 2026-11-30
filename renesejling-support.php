@@ -1,0 +1,22 @@
+<?php
+/**
+ * Plugin Name:       ReneSejling.dk Support & Opdateringer
+ * Description:       Support og kontrollerede opdateringer fra ReneSejling.dk.
+ * Version:           0.1.0
+ * Author:            René Sejling
+ * Author URI:        https://renesejling.dk
+ * Update URI:        https://updates.renesejling.dk
+ * Text Domain:       renesejling-support
+ * Domain Path:       /languages
+ * Requires PHP:      7.4
+ * Requires at least: 6.6
+ *
+ * @package RSSupport
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+define( 'RSSUPPORT_VERSION', '0.1.0' );
+define( 'RSSUPPORT_FILE', __FILE__ );
