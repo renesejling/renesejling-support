@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+          extensions: mbstring, sodium
+          tools: composer
+      - name: Check tag matches plugin version
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          HEADER=$(grep -m1 '^ \* Version:' renesejling-support.php | awk '{print $3}')
+          CONST=$(grep -m1 "define( 'RSSUPPORT_VERSION'" renesejling-support.php | sed "s/.*, '\(.*\)'.*/\1/")
+          [ "$TAG" = "$HEADER" ] && [ "$TAG" = "$CONST" ] || { echo "Tag $TAG, header $HEADER, constant $CONST must match"; exit 1; }
+      - run: composer install --no-dev --prefer-dist --no-progress --optimize-autoloader
+      - name: Build zip
+        run: |
+          mkdir -p build/renesejling-support
+          rsync -a --exclude-from=.distignore ./ build/renesejling-support/
+          cd build && zip -qr renesejling-support.zip renesejling-support
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" build/renesejling-support.zip --title "$GITHUB_REF_NAME" --generate-notes

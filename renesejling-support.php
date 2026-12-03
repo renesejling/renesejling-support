@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       ReneSejling.dk Support & Opdateringer
  * Description:       Support og kontrollerede opdateringer fra ReneSejling.dk.
- * Version:           0.1.0
+ * Version:           1.0.1
  * Author:            René Sejling
  * Author URI:        https://renesejling.dk
  * Update URI:        https://updates.renesejling.dk
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'RSSUPPORT_VERSION', '0.1.0' );
+define( 'RSSUPPORT_VERSION', '1.0.1' );
 define( 'RSSUPPORT_FILE', __FILE__ );
 
 // Never take a site down: without the Composer autoloader the plugin does nothing.
@@ -37,6 +37,7 @@ if ( is_readable( $rssupport_autoload ) ) {
 		'plugins_loaded',
 		static function () {
 			\RSSupport\Plugin::boot();
+			\RSSupport\Updates\SelfUpdater::register( RSSUPPORT_FILE );
 		}
 	);
 }

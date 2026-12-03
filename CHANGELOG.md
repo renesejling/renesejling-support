@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 1.0.1
+- Self-update from GitHub release assets (Plugin Update Checker).
+
+## 0.2.0
 - Signed manifest client with key rotation, rollback and wrong-site protection.
 - Dry-run by default: settings page shows what would be offered.
 - Update injection from cached manifest only, sha256 verification, package URL policy.
