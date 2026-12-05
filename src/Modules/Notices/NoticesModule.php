@@ -20,6 +20,10 @@ class NoticesModule implements ModuleInterface {
 
 	const HELPER = 'WC_Helper_Updater';
 
+	// Yoast SEO free 29.0, inc/class-addon-manager.php: warns about expired Premium subscriptions on the update row.
+	const YOAST_ADDON_MANAGER   = 'WPSEO_Addon_Manager';
+	const YOAST_EXPIRED_MESSAGE = 'expired_subscription_warning';
+
 	/**
 	 * Per-plugin update-row messages (hook in_plugin_update_message-{basename}).
 	 *
@@ -145,8 +149,35 @@ class NoticesModule implements ModuleInterface {
 		}
 
 		foreach ( $this->scope() as $basename ) {
+			$hook = 'in_plugin_update_message-' . $basename;
+
 			foreach ( self::UPDATE_MESSAGES as $method ) {
-				remove_action( 'in_plugin_update_message-' . $basename, array( self::HELPER, $method ), 10 );
+				remove_action( $hook, array( self::HELPER, $method ), 10 );
+			}
+
+			$this->remove_instance_callback( $hook, self::YOAST_ADDON_MANAGER, self::YOAST_EXPIRED_MESSAGE );
+		}
+	}
+
+	/**
+	 * Removes a callback registered as [ $object, $method ] on an object we have no handle to.
+	 *
+	 * @param string $hook   Hook name.
+	 * @param string $owner  Class of the object.
+	 * @param string $method Method name.
+	 * @return void
+	 */
+	private function remove_instance_callback( string $hook, string $owner, string $method ): void {
+		if ( ! class_exists( $owner ) || ! isset( $GLOBALS['wp_filter'][ $hook ]->callbacks ) || ! is_array( $GLOBALS['wp_filter'][ $hook ]->callbacks ) ) {
+			return;
+		}
+
+		foreach ( $GLOBALS['wp_filter'][ $hook ]->callbacks as $priority => $callbacks ) {
+			foreach ( $callbacks as $callback ) {
+				$function = isset( $callback['function'] ) ? $callback['function'] : null;
+				if ( is_array( $function ) && isset( $function[0], $function[1] ) && $function[0] instanceof $owner && $method === $function[1] ) {
+					remove_action( $hook, $function, (int) $priority );
+				}
 			}
 		}
 	}
