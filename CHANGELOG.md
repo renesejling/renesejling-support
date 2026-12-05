@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.3
+- Notices module: hides WooCommerce.com and Yoast subscription notices for delivered plugins.
+
 ## 1.0.2
 - Version bump to test self-update.
 
