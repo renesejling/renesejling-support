@@ -11,6 +11,7 @@ use RSSupport\Api\Client;
 use RSSupport\Admin\Settings;
 use RSSupport\Guard\Protection;
 use RSSupport\Modules\ModuleInterface;
+use RSSupport\Modules\Notices\NoticesModule;
 use RSSupport\Modules\Updates\UpdatesModule;
 
 /**
@@ -94,6 +95,7 @@ class Plugin {
 	 */
 	private function init(): void {
 		$this->modules['updates'] = new UpdatesModule( $this );
+		$this->modules['notices'] = new NoticesModule( $this );
 
 		( new Protection( $this ) )->register();
 
