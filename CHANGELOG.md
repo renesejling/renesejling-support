@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.2
+- Version bump to test self-update.
+
 ## 1.0.1
 - Self-update from GitHub release assets (Plugin Update Checker).
 
