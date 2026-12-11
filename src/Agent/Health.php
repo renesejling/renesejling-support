@@ -39,9 +39,9 @@ class Health {
 	 */
 	private function woo_emails(): array {
 		$ids = array(
-			'new_order'                => 'woocommerce_new_order_settings',
+			'new_order'                 => 'woocommerce_new_order_settings',
 			'customer_processing_order' => 'woocommerce_customer_processing_order_settings',
-			'customer_completed_order' => 'woocommerce_customer_completed_order_settings',
+			'customer_completed_order'  => 'woocommerce_customer_completed_order_settings',
 		);
 		$out = array();
 		foreach ( $ids as $key => $option ) {
