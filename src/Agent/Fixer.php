@@ -12,6 +12,8 @@ namespace RSSupport\Agent;
  */
 class Fixer {
 
+	const TEST_MAIL_TO = 'mig@renesejling.dk';
+
 	/**
 	 * Runs a validated action.
 	 *
@@ -24,6 +26,8 @@ class Fixer {
 				return $this->assign_page( (string) $data['page'], (int) $data['page_id'] );
 			case 'flush_cache':
 				return $this->flush_cache();
+			case 'send_test_mail':
+				return $this->send_test_mail();
 			default:
 				return $this->db_update();
 		}
@@ -72,6 +76,25 @@ class Fixer {
 		// FlyingPress is left out until its purge call is verified in the installed version (docs/vendor-notices.md).
 
 		return $this->result( true, implode( ',', $done ) );
+	}
+
+	/**
+	 * Sends one test mail to the owner. The recipient is fixed, so the route cannot be used to send mail elsewhere.
+	 * True only means the mail system accepted it, not that it was delivered.
+	 *
+	 * @return array{ok: bool, message: string}
+	 */
+	private function send_test_mail(): array {
+		$error = '';
+		$catch = static function ( $e ) use ( &$error ) {
+			$error = $e instanceof \WP_Error ? $e->get_error_message() : '';
+		};
+		add_action( 'wp_mail_failed', $catch );
+		$host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+		$sent = wp_mail( self::TEST_MAIL_TO, 'Test-mail fra ' . $host, 'Test-mail sendt fra drift. Den viser, at sitet kan aflevere mail til mailsystemet.' );
+		remove_action( 'wp_mail_failed', $catch );
+
+		return $this->result( (bool) $sent, $sent ? 'sent' : 'failed: ' . substr( wp_strip_all_tags( $error ), 0, 120 ) );
 	}
 
 	/**

@@ -18,6 +18,7 @@ class AgentFixRulesTest extends TestCase {
 		$r = new FixRules();
 		$this->assertSame( 'ok', $r->validate( array( 'action' => 'flush_cache' ) ) );
 		$this->assertSame( 'ok', $r->validate( array( 'action' => 'wc_db_update' ) ) );
+		$this->assertSame( 'ok', $r->validate( array( 'action' => 'send_test_mail' ) ) );
 		$this->assertSame( 'bad_action', $r->validate( array( 'action' => 'eval' ) ) );
 		$this->assertSame( 'bad_action', $r->validate( 'x' ) );
 		$this->assertSame(

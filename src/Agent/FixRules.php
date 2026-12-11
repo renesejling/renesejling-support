@@ -12,7 +12,7 @@ namespace RSSupport\Agent;
  */
 class FixRules {
 
-	const ACTIONS = array( 'wc_assign_page', 'flush_cache', 'wc_db_update' );
+	const ACTIONS = array( 'wc_assign_page', 'flush_cache', 'wc_db_update', 'send_test_mail' );
 	const PAGES   = array( 'shop', 'cart', 'checkout', 'myaccount' );
 
 	/**
