@@ -28,7 +28,27 @@ class Health {
 			'action_scheduler' => $this->action_scheduler(),
 			'cron'             => $this->cron(),
 			'php_errors'       => $this->php_errors(),
+			'mail'             => array( 'failed_24h' => ( new MailFailures() )->count_24h() ),
 		);
+	}
+
+	/**
+	 * Are the key WooCommerce order e-mails enabled? Option ids are WooCommerce core email settings.
+	 *
+	 * @return array<string, bool>
+	 */
+	private function woo_emails(): array {
+		$ids = array(
+			'new_order'                => 'woocommerce_new_order_settings',
+			'customer_processing_order' => 'woocommerce_customer_processing_order_settings',
+			'customer_completed_order' => 'woocommerce_customer_completed_order_settings',
+		);
+		$out = array();
+		foreach ( $ids as $key => $option ) {
+			$settings    = get_option( $option, array() );
+			$out[ $key ] = ! is_array( $settings ) || ! isset( $settings['enabled'] ) || 'yes' === $settings['enabled'];
+		}
+		return $out;
 	}
 
 	/**
@@ -61,6 +81,7 @@ class Health {
 			'db_update_needed' => class_exists( 'WC_Install' ) && \WC_Install::needs_db_update(),
 			'pages'            => $pages,
 			'gateways_enabled' => $gateways,
+			'emails_enabled'   => $this->woo_emails(),
 		);
 	}
 
