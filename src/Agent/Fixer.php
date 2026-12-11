@@ -12,7 +12,7 @@ namespace RSSupport\Agent;
  */
 class Fixer {
 
-	const TEST_MAIL_TO = 'mig@renesejling.dk';
+	const PROBE_TO = 'test@mailtest.renesejling.dk';
 
 	/**
 	 * Runs a validated action.
@@ -26,8 +26,8 @@ class Fixer {
 				return $this->assign_page( (string) $data['page'], (int) $data['page_id'] );
 			case 'flush_cache':
 				return $this->flush_cache();
-			case 'send_test_mail':
-				return $this->send_test_mail();
+			case 'mail_probe':
+				return $this->mail_probe( (string) $data['token'] );
 			default:
 				return $this->db_update();
 		}
@@ -79,19 +79,21 @@ class Fixer {
 	}
 
 	/**
-	 * Sends one test mail to the owner. The recipient is fixed, so the route cannot be used to send mail elsewhere.
+	 * Sends one probe mail to the fixed mailtest mailbox. The recipient is fixed, so the route cannot be used to send mail elsewhere.
 	 * True only means the mail system accepted it, not that it was delivered.
+	 *
+	 * @param string $token 16 hex chars, put in the subject so drift can match the mail.
 	 *
 	 * @return array{ok: bool, message: string}
 	 */
-	private function send_test_mail(): array {
+	private function mail_probe( string $token ): array {
 		$error = '';
 		$catch = static function ( $e ) use ( &$error ) {
 			$error = $e instanceof \WP_Error ? $e->get_error_message() : '';
 		};
 		add_action( 'wp_mail_failed', $catch );
 		$host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
-		$sent = wp_mail( self::TEST_MAIL_TO, 'Test-mail fra ' . $host, 'Test-mail sendt fra drift. Den viser, at sitet kan aflevere mail til mailsystemet.' );
+		$sent = wp_mail( self::PROBE_TO, 'RS mailtest ' . $token, 'Automatic mail delivery test from ' . $host . '. Safe to delete.' );
 		remove_action( 'wp_mail_failed', $catch );
 
 		return $this->result( (bool) $sent, $sent ? 'sent' : 'failed: ' . substr( wp_strip_all_tags( $error ), 0, 120 ) );
