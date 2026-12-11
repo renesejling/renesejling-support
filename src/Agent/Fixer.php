@@ -93,7 +93,13 @@ class Fixer {
 		};
 		add_action( 'wp_mail_failed', $catch );
 		$host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
-		$sent = wp_mail( self::PROBE_TO, 'RS mailtest ' . $token, 'Automatic mail delivery test from ' . $host . '. Safe to delete.' );
+		// Mail plugins (SMTP/Mandrill) can throw; a thrown error must not become a fatal 500.
+		try {
+			$sent = wp_mail( self::PROBE_TO, 'RS mailtest ' . $token, 'Automatic mail delivery test from ' . $host . '. Safe to delete.' );
+		} catch ( \Throwable $e ) {
+			$sent  = false;
+			$error = get_class( $e ) . ': ' . $e->getMessage();
+		}
 		remove_action( 'wp_mail_failed', $catch );
 
 		return $this->result( (bool) $sent, $sent ? 'sent' : 'failed: ' . substr( wp_strip_all_tags( $error ), 0, 120 ) );
