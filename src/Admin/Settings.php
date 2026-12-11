@@ -110,6 +110,8 @@ class Settings {
 			$flags[ $id ] = in_array( $id, $enabled, true ) ? 1 : 0;
 		}
 		update_option( Plugin::MODULES_OPTION, $flags, true );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified in guard().
+		update_option( \RSSupport\Agent\Gate::SETTING_OPTION, isset( $_POST['allow_drift'] ) ? '1' : '0', true );
 		( new ExclusionStore() )->save( $raw );
 
 		$this->back( 'saved' );
@@ -235,6 +237,9 @@ class Settings {
 		foreach ( $this->plugin->modules() as $id => $module ) {
 			echo '<p><label><input type="checkbox" name="modules[]" value="' . esc_attr( $id ) . '"' . checked( $this->plugin->is_module_enabled( $id ), true, false ) . '> <strong>' . esc_html( $module->label() ) . '</strong></label><br><span class="description">' . esc_html( $module->description() ) . '</span></p>';
 		}
+
+		echo '<h2>' . esc_html__( 'Drift', 'renesejling-support' ) . '</h2>';
+		echo '<p><label><input type="checkbox" name="allow_drift" value="1"' . checked( \RSSupport\Agent\Gate::is_allowed(), true, false ) . '> <strong>' . esc_html__( 'Tillad drift-tjek', 'renesejling-support' ) . '</strong></label><br><span class="description">' . esc_html__( 'Lader René Sejlings driftsystem læse sundhedsstatus og udføre få, faste rettelser. Ingen persondata forlader sitet.', 'renesejling-support' ) . '</span></p>';
 
 		echo '<h2>' . esc_html__( 'Udelukkede plugins', 'renesejling-support' ) . '</h2>';
 		echo '<p class="description">' . esc_html__( 'Ét plugin pr. linje (f.eks. mit-plugin/mit-plugin.php). Udelukkede plugins røres aldrig af RS Support.', 'renesejling-support' ) . '</p>';
