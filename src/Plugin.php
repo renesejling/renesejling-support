@@ -99,6 +99,7 @@ class Plugin {
 
 		( new Protection( $this ) )->register();
 		( new \RSSupport\Agent\Rest( $this->config ) )->register();
+		( new \RSSupport\Agent\Pinger( $this->config ) )->register();
 
 		if ( is_admin() ) {
 			( new Settings( $this ) )->register();
