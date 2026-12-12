@@ -79,7 +79,7 @@ class Pinger {
 			return;
 		}
 		if ( ! wp_next_scheduled( self::HEARTBEAT ) ) {
-			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', self::HEARTBEAT );
+			wp_schedule_event( time() + MINUTE_IN_SECONDS, 'daily', self::HEARTBEAT );
 		}
 		// Seed the snapshot once, so the first update ping has "from" versions.
 		if ( false === get_option( self::SNAPSHOT, false ) && ! wp_doing_ajax() && ! wp_doing_cron() ) {
