@@ -8,7 +8,6 @@
 namespace RSSupport\Admin;
 
 use RSSupport\Api\Client;
-use RSSupport\Modules\Updates\DryRunLog;
 use RSSupport\Modules\Updates\ExclusionStore;
 use RSSupport\Modules\Updates\UpdatesModule;
 use RSSupport\Plugin;
@@ -146,7 +145,6 @@ class Settings {
 		$this->render_status();
 		$this->render_form();
 		$this->render_decisions();
-		$this->render_dry_run_log();
 		echo '</div>';
 	}
 
@@ -197,12 +195,8 @@ class Settings {
 	private function render_status(): void {
 		$state  = $this->plugin->state()->all();
 		$config = $this->plugin->config();
-		$mode   = $config->is_dry_run()
-			? __( 'DRY-RUN: intet ændres, opdateringer kommer stadig fra leverandørerne', 'renesejling-support' )
-			: __( 'LIVE: opdateringer kommer fra serveren', 'renesejling-support' );
 
 		$rows = array(
-			__( 'Tilstand', 'renesejling-support' )        => $mode,
 			__( 'Server', 'renesejling-support' )          => $config->server_url(),
 			__( 'Nøgle', 'renesejling-support' )           => '' === $config->key() ? __( 'Mangler', 'renesejling-support' ) : __( 'Sat', 'renesejling-support' ),
 			__( 'Sidste hentning', 'renesejling-support' ) => $state['last_fetch'] > 0 ? wp_date( 'Y-m-d H:i:s', $state['last_fetch'] ) : '–',
@@ -281,25 +275,5 @@ class Settings {
 			echo '<tr><td>' . esc_html( (string) $basename ) . '</td><td>' . esc_html( $decision['version'] ) . '</td><td>' . esc_html( $status ) . '</td></tr>';
 		}
 		echo '</tbody></table>';
-	}
-
-	/**
-	 * The last "would have offered" entries.
-	 *
-	 * @return void
-	 */
-	private function render_dry_run_log(): void {
-		echo '<h2>' . esc_html__( 'Seneste "ville have tilbudt"', 'renesejling-support' ) . '</h2>';
-		$entries = ( new DryRunLog() )->all();
-		if ( array() === $entries ) {
-			echo '<p>' . esc_html__( 'Ingen endnu.', 'renesejling-support' ) . '</p>';
-			return;
-		}
-
-		echo '<ul>';
-		foreach ( $entries as $entry ) {
-			echo '<li>' . esc_html( wp_date( 'Y-m-d H:i', $entry['time'] ) . ' – ' . $entry['basename'] . ' ' . $entry['version'] ) . '</li>';
-		}
-		echo '</ul>';
 	}
 }

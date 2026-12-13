@@ -60,11 +60,6 @@ class Injector {
 		}
 
 		$decisions = $this->decisions();
-		if ( $this->plugin->config()->is_dry_run() ) {
-			( new DryRunLog() )->record( $decisions );
-			return $value;
-		}
-
 		return $this->apply( $value, $decisions );
 	}
 
@@ -75,7 +70,7 @@ class Injector {
 	 * @return mixed
 	 */
 	public function on_read( $value ) {
-		if ( ! is_object( $value ) || $this->plugin->config()->is_dry_run() ) {
+		if ( ! is_object( $value ) ) {
 			return $value;
 		}
 
@@ -178,7 +173,7 @@ class Injector {
 	 * @return mixed
 	 */
 	public function plugin_information( $result, $action, $args ) {
-		if ( 'plugin_information' !== $action || ! is_object( $args ) || empty( $args->slug ) || ! is_string( $args->slug ) || $this->plugin->config()->is_dry_run() ) {
+		if ( 'plugin_information' !== $action || ! is_object( $args ) || empty( $args->slug ) || ! is_string( $args->slug ) ) {
 			return $result;
 		}
 

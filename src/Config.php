@@ -40,15 +40,6 @@ class Config {
 	}
 
 	/**
-	 * Dry-run is the default. Only an explicit false in wp-config.php turns it off.
-	 *
-	 * @return bool
-	 */
-	public function is_dry_run(): bool {
-		return ! ( defined( 'RSSUPPORT_DRY_RUN' ) && false === RSSUPPORT_DRY_RUN );
-	}
-
-	/**
 	 * Whether protection is switched off (emergency exit).
 	 *
 	 * @return bool

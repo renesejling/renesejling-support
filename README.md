@@ -6,15 +6,14 @@ Kundeplugin der henter kontrollerede opdateringer fra updates.renesejling.dk i s
 
 ```php
 define( 'RSSUPPORT_KEY', '…' );                                 // required: 64 hex characters
-define( 'RSSUPPORT_DRY_RUN', false );                           // optional: default true (fetch only, change nothing)
 define( 'RSSUPPORT_SERVER', 'https://updates.renesejling.dk' ); // optional: staging only
 define( 'RSSUPPORT_PUBLIC_KEYS', 'base64key1,base64key2' );     // optional: overrides the built-in public keys (staging)
 define( 'RSSUPPORT_UNPROTECTED', true );                        // optional: emergency exit for the protection module
 ```
 
-## Dry-run (default)
+## Active or blocked
 
-The plugin fetches and verifies the signed manifest, but changes nothing. Settings > RS Support shows what would have been offered, a log of the last 20 offers and the signature status.
+A site with an active key gets updates from the server. A blocked key gets none. There is no dry-run mode.
 
 ## Security
 
