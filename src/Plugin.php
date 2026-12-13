@@ -101,6 +101,7 @@ class Plugin {
 		( new \RSSupport\Agent\Rest( $this->config ) )->register();
 		( new \RSSupport\Agent\Pinger( $this->config ) )->register();
 		( new \RSSupport\Agent\MailFailures() )->register();
+		( new \RSSupport\Agent\SecurityWatch() )->register();
 
 		if ( is_admin() ) {
 			( new Settings( $this ) )->register();

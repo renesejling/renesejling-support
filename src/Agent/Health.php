@@ -29,6 +29,7 @@ class Health {
 			'cron'             => $this->cron(),
 			'php_errors'       => $this->php_errors(),
 			'mail'             => array( 'failed_24h' => ( new MailFailures() )->count_24h() ),
+			'security'         => SecurityWatch::summary( (array) get_option( SecurityWatch::OPTION, array() ), time() ),
 		);
 	}
 
