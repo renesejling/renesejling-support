@@ -193,9 +193,14 @@ class Health {
 		fclose( $handle );
 		// phpcs:enable WordPress.WP.AlternativeFunctions
 
+		$scanner = new LogScanner();
+		$last    = $scanner->last_fatal( $tail, time() );
+
 		return array(
-			'fatal_24h' => ( new LogScanner() )->fatal_count( $tail, time() ),
-			'source'    => 'debug.log',
+			'fatal_24h'          => $scanner->fatal_count( $tail, time() ),
+			'last_fatal_at'      => $last ? $last['at'] : null,
+			'last_fatal_message' => $last ? $last['message'] : '',
+			'source'             => 'debug.log',
 		);
 	}
 }
