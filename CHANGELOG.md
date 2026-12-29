@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.11
+- Bulk updates are reported per plugin, and a failed update is never reported as successful.
+- The update ping says whether wp-admin or an automatic update made the change.
+
 ## 1.0.3
 - Notices module: hides WooCommerce.com and Yoast subscription notices for delivered plugins.
 
