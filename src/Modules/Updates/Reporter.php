@@ -32,6 +32,13 @@ class Reporter {
 	private $old_versions = array();
 
 	/**
+	 * Plugins reported as failed in this request.
+	 *
+	 * @var array<string, bool>
+	 */
+	private $failed = array();
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Plugin $plugin Plugin.
@@ -83,7 +90,7 @@ class Reporter {
 		foreach ( $this->manifest_basenames( $hook_extra ) as $basename ) {
 			$from = $this->old_versions[ $basename ] ?? '';
 			$to   = $this->version_of( $basename );
-			if ( '' !== $to && $to !== $from ) {
+			if ( HookExtra::updated( $from, $to, isset( $this->failed[ $basename ] ) ) ) {
 				$this->send( 'update_ok', $basename, $from, $to, '' );
 			}
 		}
@@ -113,6 +120,7 @@ class Reporter {
 	 */
 	public function download_failed( $hook_extra, $message ): void {
 		foreach ( $this->manifest_basenames( $hook_extra ) as $basename ) {
+			$this->failed[ $basename ] = true;
 			$this->send( 'update_failed', $basename, $this->version_of( $basename ), '', '', (string) $message );
 		}
 	}
@@ -157,23 +165,7 @@ class Reporter {
 	 * @return string[]
 	 */
 	private function manifest_basenames( $hook_extra ): array {
-		if ( ! is_array( $hook_extra ) || 'plugin' !== ( $hook_extra['type'] ?? '' ) ) {
-			return array();
-		}
-
-		$found = array();
-		if ( isset( $hook_extra['plugin'] ) && is_string( $hook_extra['plugin'] ) ) {
-			$found[] = $hook_extra['plugin'];
-		}
-		if ( isset( $hook_extra['plugins'] ) && is_array( $hook_extra['plugins'] ) ) {
-			foreach ( $hook_extra['plugins'] as $item ) {
-				if ( is_string( $item ) ) {
-					$found[] = $item;
-				}
-			}
-		}
-
-		return array_values( array_intersect( array_unique( $found ), $this->all_manifest_basenames() ) );
+		return array_values( array_intersect( HookExtra::plugins( $hook_extra ), $this->all_manifest_basenames() ) );
 	}
 
 	/**

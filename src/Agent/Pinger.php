@@ -43,7 +43,7 @@ class Pinger {
 	public function register(): void {
 		add_action( 'upgrader_process_complete', array( $this, 'schedule_after_upgrade' ), 20, 2 );
 		add_action( 'automatic_updates_complete', array( $this, 'schedule_after_auto' ), 20 );
-		add_action( self::JOB, array( $this, 'send_updated' ) );
+		add_action( self::JOB, array( $this, 'send_updated' ), 10, 2 );
 		add_action( self::HEARTBEAT, array( $this, 'send_heartbeat' ) );
 		add_action( 'init', array( $this, 'ensure_heartbeat' ) );
 	}
@@ -57,7 +57,14 @@ class Pinger {
 	 */
 	public function schedule_after_upgrade( $upgrader = null, $hook_extra = array() ): void {
 		$type = is_array( $hook_extra ) && isset( $hook_extra['type'] ) && is_string( $hook_extra['type'] ) ? sanitize_key( $hook_extra['type'] ) : 'plugin';
-		$this->schedule( $type );
+		// Read now: the ping is sent later from cron, where the context is gone.
+		$by = 'unknown';
+		if ( doing_action( 'wp_maybe_auto_update' ) ) {
+			$by = 'auto';
+		} elseif ( is_admin() && is_user_logged_in() ) {
+			$by = 'wp-admin';
+		}
+		$this->schedule( $type, $by );
 	}
 
 	/**
@@ -66,7 +73,7 @@ class Pinger {
 	 * @return void
 	 */
 	public function schedule_after_auto(): void {
-		$this->schedule( 'auto' );
+		$this->schedule( 'auto', 'auto' );
 	}
 
 	/**
@@ -91,9 +98,10 @@ class Pinger {
 	 * Sends the update ping with plugins that changed since the last snapshot.
 	 *
 	 * @param string $type Update type.
+	 * @param string $by   Who updated: wp-admin, auto or unknown.
 	 * @return void
 	 */
-	public function send_updated( $type = 'plugin' ): void {
+	public function send_updated( $type = 'plugin', $by = 'unknown' ): void {
 		$before = get_option( self::SNAPSHOT, array() );
 		$now    = $this->versions();
 		update_option( self::SNAPSHOT, $now, false );
@@ -102,6 +110,7 @@ class Pinger {
 			'/agent/updated',
 			array(
 				'type'  => is_string( $type ) ? $type : 'plugin',
+				'by'    => is_string( $by ) ? $by : 'unknown',
 				'items' => ( new VersionDiff() )->changed( is_array( $before ) ? $before : array(), $now ),
 			)
 		);
@@ -121,14 +130,15 @@ class Pinger {
 	 * Schedules one job.
 	 *
 	 * @param string $type Update type.
+	 * @param string $by   Who updated.
 	 * @return void
 	 */
-	private function schedule( string $type ): void {
+	private function schedule( string $type, string $by ): void {
 		if ( '' === $this->config->key() ) {
 			return;
 		}
-		if ( ! wp_next_scheduled( self::JOB, array( $type ) ) ) {
-			wp_schedule_single_event( time() + self::DELAY, self::JOB, array( $type ) );
+		if ( ! wp_next_scheduled( self::JOB, array( $type, $by ) ) ) {
+			wp_schedule_single_event( time() + self::DELAY, self::JOB, array( $type, $by ) );
 		}
 	}
 
