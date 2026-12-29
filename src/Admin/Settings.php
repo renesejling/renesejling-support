@@ -242,12 +242,12 @@ class Settings {
 	}
 
 	/**
-	 * Table with one row per plugin in the manifest.
+	 * Table with one row per installed plugin in the manifest.
 	 *
 	 * @return void
 	 */
 	private function render_decisions(): void {
-		echo '<h2>' . esc_html__( 'Plugins i manifestet', 'renesejling-support' ) . '</h2>';
+		echo '<h2>' . esc_html__( 'Installerede plugins fra RS Support', 'renesejling-support' ) . '</h2>';
 		$modules = $this->plugin->modules();
 		$module  = isset( $modules['updates'] ) ? $modules['updates'] : null;
 		if ( ! $module instanceof UpdatesModule ) {
@@ -260,12 +260,22 @@ class Settings {
 			return;
 		}
 
+		$decisions = array_filter(
+			$decisions,
+			static function ( array $decision ): bool {
+				return UpdateDecider::NOT_INSTALLED !== $decision['status'];
+			}
+		);
+		if ( array() === $decisions ) {
+			echo '<p>' . esc_html__( 'Ingen af pluginsene fra RS Support er installeret på dette site.', 'renesejling-support' ) . '</p>';
+			return;
+		}
+
 		$labels = array(
-			UpdateDecider::OFFER         => __( 'Ville tilbyde opdatering', 'renesejling-support' ),
-			UpdateDecider::UP_TO_DATE    => __( 'Ajour', 'renesejling-support' ),
-			UpdateDecider::EXCLUDED      => __( 'Udelukket', 'renesejling-support' ),
-			UpdateDecider::NOT_INSTALLED => __( 'Ikke installeret', 'renesejling-support' ),
-			UpdateDecider::REQUIREMENTS  => __( 'Krav ikke opfyldt', 'renesejling-support' ),
+			UpdateDecider::OFFER        => __( 'Ville tilbyde opdatering', 'renesejling-support' ),
+			UpdateDecider::UP_TO_DATE   => __( 'Ajour', 'renesejling-support' ),
+			UpdateDecider::EXCLUDED     => __( 'Udelukket', 'renesejling-support' ),
+			UpdateDecider::REQUIREMENTS => __( 'Krav ikke opfyldt', 'renesejling-support' ),
 		);
 
 		echo '<table class="widefat striped"><thead><tr><th>Plugin</th><th>Version i manifest</th><th>Status</th></tr></thead><tbody>';
