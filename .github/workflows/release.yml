@@ -24,6 +24,8 @@ jobs:
           HEADER=$(grep -m1 '^ \* Version:' renesejling-support.php | awk '{print $3}')
           CONST=$(grep -m1 "define( 'RSSUPPORT_VERSION'" renesejling-support.php | sed "s/.*, '\(.*\)'.*/\1/")
           [ "$TAG" = "$HEADER" ] && [ "$TAG" = "$CONST" ] || { echo "Tag $TAG, header $HEADER, constant $CONST must match"; exit 1; }
+      - run: composer install --prefer-dist --no-progress
+      - run: composer lint && composer phpstan && composer test
       - run: composer install --no-dev --prefer-dist --no-progress --optimize-autoloader
       - name: Build zip
         run: |

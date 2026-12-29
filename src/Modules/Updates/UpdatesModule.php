@@ -84,8 +84,6 @@ class UpdatesModule implements ModuleInterface {
 	 */
 	public function boot(): void {
 		add_action( self::CRON_HOOK, array( $this, 'cron_refresh' ) );
-		// Dry-run log is gone with dry-run mode; remove the leftover option (no-op once deleted).
-		delete_option( 'rssupport_dry_run_log' );
 		if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
 			wp_schedule_event( time() + HOUR_IN_SECONDS, 'twicedaily', self::CRON_HOOK );
 		}
